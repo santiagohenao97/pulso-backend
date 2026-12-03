@@ -1,0 +1,35 @@
+# Backend de Pulso en tu equipo: Postgres + API. Se construye desde este repositorio.
+#   docker compose up -d --build
+#   http://localhost:8000/salud     http://localhost:8000/tablero
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pulso
+      POSTGRES_PASSWORD: pulso   # solo para tu equipo; en la nube la clave vive fuera del repositorio
+      POSTGRES_DB: pulso
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulso -d pulso"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      args:
+        VERSION: local
+    image: pulso-backend:local
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://pulso:pulso@db:5432/pulso
+      CLAVE_ADMIN: ${CLAVE_ADMIN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos:

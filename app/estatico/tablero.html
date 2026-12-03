@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso · tablero</title>
+<style>
+  :root { --fondo:#0f1419; --tarjeta:#1a2129; --borde:#2b3540; --texto:#e8edf2; --suave:#8a97a6;
+          --vivo:#3ecf8e; --tibio:#f2b84b; --frio:#5c6773; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px 16px; }
+  header { max-width:1200px; margin:0 auto 24px; display:flex; flex-wrap:wrap; gap:8px 24px;
+           align-items:baseline; justify-content:space-between; }
+  h1 { margin:0; font-size:clamp(28px,4vw,44px); letter-spacing:-.02em; }
+  #pregunta { color:var(--suave); font-size:clamp(16px,2vw,22px); }
+  #estado { color:var(--suave); font-size:14px; }
+  main { max-width:1200px; margin:0 auto; display:grid; gap:16px;
+         grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  .equipo { background:var(--tarjeta); border:1px solid var(--borde); border-left:8px solid var(--frio);
+            border-radius:12px; padding:16px 20px; }
+  .equipo.vivo { border-left-color:var(--vivo); }
+  .equipo.tibio { border-left-color:var(--tibio); }
+  .nombre { font-size:22px; font-weight:700; word-break:break-word; }
+  .votos { font-size:56px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .detalle { color:var(--suave); font-size:14px; word-break:break-all; }
+  .detalle a { color:inherit; }
+  .vacio { grid-column:1/-1; color:var(--suave); text-align:center; padding:48px; font-size:20px; }
+  .leyenda { max-width:1200px; margin:24px auto 0; color:var(--suave); font-size:14px; display:flex; gap:20px; flex-wrap:wrap; }
+  .punto { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Pulso</h1>
+    <div id="pregunta">Cargando…</div>
+  </div>
+  <div id="estado"></div>
+</header>
+<main id="equipos"></main>
+<div class="leyenda">
+  <span><span class="punto" style="background:var(--vivo)"></span>voto en los últimos 2 min</span>
+  <span><span class="punto" style="background:var(--tibio)"></span>entre 2 y 10 min</span>
+  <span><span class="punto" style="background:var(--frio)"></span>más de 10 min sin votos</span>
+</div>
+<script>
+  const contenedor = document.getElementById("equipos");
+  const estado = document.getElementById("estado");
+
+  function hace(segundos) {
+    if (segundos < 60) return `hace ${Math.max(0, Math.round(segundos))} s`;
+    if (segundos < 3600) return `hace ${Math.round(segundos / 60)} min`;
+    return `hace ${Math.round(segundos / 3600)} h`;
+  }
+
+  function tarjeta(equipo, ahora) {
+    const segundos = (ahora - new Date(equipo.ultimo_voto)) / 1000;
+    const clase = segundos < 120 ? "vivo" : segundos < 600 ? "tibio" : "";
+    const div = document.createElement("div");
+    div.className = `equipo ${clase}`;
+    const nombre = document.createElement("div");
+    nombre.className = "nombre";
+    nombre.textContent = equipo.equipo;
+    const votos = document.createElement("div");
+    votos.className = "votos";
+    votos.textContent = equipo.votos;
+    const detalle = document.createElement("div");
+    detalle.className = "detalle";
+    detalle.textContent = `último voto ${hace(segundos)}`;
+    if (equipo.origen && /^https?:\/\//.test(equipo.origen)) {
+      detalle.append(" · ");
+      const enlace = document.createElement("a");
+      enlace.href = equipo.origen;
+      enlace.textContent = equipo.origen.replace(/^https?:\/\//, "");
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+      detalle.append(enlace);
+    }
+    div.append(nombre, votos, detalle);
+    return div;
+  }
+
+  async function actualizar() {
+    try {
+      const r = await fetch("tablero/datos", { cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const datos = await r.json();
+      const ahora = new Date(datos.ahora);
+      document.getElementById("pregunta").textContent = datos.pregunta.texto;
+      contenedor.replaceChildren(
+        ...(datos.equipos.length
+          ? datos.equipos.map((e) => tarjeta(e, ahora))
+          : [Object.assign(document.createElement("div"), { className: "vacio", textContent: "Todavía no llega ningún voto." })])
+      );
+      estado.textContent = `actualizado ${new Date().toLocaleTimeString("es-CO")}`;
+    } catch (e) {
+      estado.textContent = `sin conexión con el backend (${e.message})`;
+    }
+  }
+
+  actualizar();
+  setInterval(actualizar, 3000);
+</script>
+</body>
+</html>
