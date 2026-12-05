@@ -13,7 +13,7 @@ variable "tipo_instancia" {
 variable "imagen" {
   description = "Imagen pública del backend en GHCR."
   type        = string
-  default     = "ghcr.io/santiagohenao97/pulso-backend:v1.0.1"
+  default     = "ghcr.io/santiagohenao97/pulso-backend:v1.0.0"
 }
 
 variable "limite_por_minuto" {
