@@ -24,8 +24,13 @@ PATRON_EQUIPO = re.compile(r"^[a-z0-9][a-z0-9-]{1,39}$")
 ORIGENES_POR_DEFECTO = r"^https://[a-z0-9-]+\.github\.io$|^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 
 PREGUNTA_INICIAL = (
-    "¿Qué te gustaría automatizar primero?",
-    ["Las pruebas", "La publicación", "La reversión", "Todo, ya"],
+    "Cuando publican una nueva versión, ¿cómo comprueban que funciona?",
+    [
+        "Pruebas manuales antes de publicar",
+        "Revisión de la aplicación ya publicada",
+        "Pruebas automáticas en cada cambio",
+        "Reportes de los usuarios",
+    ],
 )
 
 ESQUEMA = """
