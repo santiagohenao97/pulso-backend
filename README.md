@@ -2,7 +2,7 @@
 
 API de votación en vivo del taller **«¿Y si la nueva versión rompe la app?»**. Cada equipo tiene su propio conteo sobre la misma pregunta activa, y el tablero del salón los muestra todos.
 
-Este repositorio ya trae su cadena completa: imagen, pruebas contra Postgres en cada PR y publicación en GHCR por etiqueta. Sirve como **referencia**: los equipos no lo modifican; trabajan en [pulso-frontend](../pulso-frontend).
+Este repositorio ya trae su cadena completa: imagen, pruebas contra Postgres en cada PR y publicación en GHCR por etiqueta. Sirve como **referencia**: los equipos no lo modifican; trabajan en [pulso-frontend](https://github.com/santiagohenao97/pulso-frontend).
 
 ```
  página del equipo (GitHub Pages) ──HTTPS──► API (FastAPI) ──► Postgres
